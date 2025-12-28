@@ -2,8 +2,6 @@
 
 A comprehensive testing solution for validating Poly/Plantronics headset integration with Azure Communication Services (ACS). This application enables real-time testing of headset buttons, audio devices, and live transcription capabilities in a web-based environment.
 
-![Application Overview](docs/images/screenshot-main.png)
-
 ## 🌟 Features
 
 ### Core Capabilities
@@ -33,15 +31,21 @@ A comprehensive testing solution for validating Poly/Plantronics headset integra
 - **TypeScript** with tsx runtime
 - Automatic token generation endpoint
 
-## 📸 Screenshots
+## 📸 Application Interface
 
-### Main Testing Interface
-![Main Interface](docs/images/screenshot-main.png)
-*Features device settings, live transcript, and call controls*
+The application provides an intuitive interface with the following sections:
 
-### Headset Button Testing
-![Button Testing](docs/images/screenshot-testing.png)
-*WebHID integration and interactive button testing with real-time event logging*
+### Main Features
+- **Device Settings Panel**: Auto-selects Poly headsets for microphone and speaker
+- **Live Transcript Panel**: Real-time speech-to-text with start/stop controls
+- **Call Controls**: Start and end test calls with automatic user generation
+- **WebHID Integration**: Connect your headset for button detection
+- **Event Log**: Comprehensive logging of all events with byte-level signatures
+
+### Button Testing
+- Click a test button (Answer Call, End Call, Mute/Unmute)
+- Press the corresponding button on your physical headset
+- View real-time detection with byte signatures in the event log
 
 ## 🚀 Quick Start
 
