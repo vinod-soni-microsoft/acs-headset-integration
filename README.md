@@ -1,73 +1,270 @@
-# React + TypeScript + Vite
+# 🎧 Poly Headset Tester with Azure Communication Services
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A comprehensive testing solution for validating Poly/Plantronics headset integration with Azure Communication Services (ACS). This application enables real-time testing of headset buttons, audio devices, and live transcription capabilities in a web-based environment.
 
-Currently, two official plugins are available:
+![Application Overview](docs/images/screenshot-main.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🌟 Features
 
-## React Compiler
+### Core Capabilities
+- **🔄 Automated Test User Generation**: Backend service automatically generates ACS test users with VoIP tokens
+- **🎯 WebHID Integration**: Direct browser-based headset button detection (Answer, End Call, Mute)
+- **🎤 Real-Time Transcription**: Live speech-to-text using Web Speech API
+- **🔊 Device Auto-Selection**: Automatically detects and selects Poly headsets as audio devices
+- **📝 Comprehensive Event Logging**: Tracks all headset events with byte-level signatures
+- **🧪 Interactive Button Testing**: Test individual headset buttons with visual feedback
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Supported Hardware
+- Poly BT700 Series Headsets
+- Other Poly/Plantronics USB/Bluetooth headsets with HID support
 
-## Expanding the ESLint configuration
+## 🏗️ Architecture
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Frontend
+- **React 19** with TypeScript
+- **Vite 7** for fast development and building
+- **Azure Communication Services Calling SDK**
+- **Web Speech API** for transcription
+- **WebHID API** for headset button detection
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Backend
+- **Node.js + Express** server
+- **Azure Communication Services Identity SDK**
+- **TypeScript** with tsx runtime
+- Automatic token generation endpoint
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 📸 Screenshots
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Main Testing Interface
+![Main Interface](docs/images/screenshot-main.png)
+*Features device settings, live transcript, and call controls*
+
+### Headset Button Testing
+![Button Testing](docs/images/screenshot-testing.png)
+*WebHID integration and interactive button testing with real-time event logging*
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+ and npm
+- Azure Communication Services resource
+- Chrome or Edge browser (for WebHID support)
+- Poly/Plantronics headset
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd acs-headset-integration
+   ```
+
+2. **Install frontend dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Install backend dependencies**
+   ```bash
+   cd acs-headset-tester/server
+   npm install
+   cd ../..
+   ```
+
+4. **Configure Azure Connection String**
+   
+   Create `.env` file in `acs-headset-tester/server/`:
+   ```env
+   ACS_CONNECTION_STRING=endpoint=https://your-acs-resource.communication.azure.com/;accesskey=YOUR_ACCESS_KEY
+   ```
+   
+   > **Note**: Get your connection string from Azure Portal → Communication Services → Keys
+
+### Running the Application
+
+1. **Start the backend server** (Terminal 1)
+   ```bash
+   cd acs-headset-tester/server
+   npm run dev
+   ```
+   Server runs on `http://localhost:3001`
+
+2. **Start the frontend** (Terminal 2)
+   ```bash
+   npm run dev
+   ```
+   Application runs on `http://localhost:5174`
+
+3. **Open in browser**
+   - Navigate to `http://localhost:5174`
+   - **Important**: Close Microsoft Teams before testing (Teams intercepts headset buttons)
+
+## 📖 Usage Workflow
+
+### 1. Initialize Testing
+1. Click **"🚀 Start Testing"** button
+2. Application automatically:
+   - Generates two test users (caller and callee)
+   - Initializes Azure Communication Services
+   - Selects your Poly headset as the default audio device
+
+### 2. Test Audio with Live Transcript
+1. Click **"▶️ Start Transcript"** in the Live Transcript section
+2. Speak into your headset
+3. View real-time transcription to verify microphone is working
+
+### 3. Connect Headset for Button Testing
+1. In the **WebHID Integration** panel, click **"Connect Headset"**
+2. Select your Poly device from the browser dialog
+3. Grant permission for HID access
+
+### 4. Test Headset Buttons
+1. Click one of the test buttons:
+   - **Answer Call (Headset Button)**
+   - **End Call (Headset Button)**
+   - **Mute/Unmute (Headset Button)**
+2. Press any button on your physical headset
+3. Test completes automatically with:
+   - ✅ Success message
+   - Byte signature in event log
+   - Button resets for next test
+
+### 5. Make a Test Call (Optional)
+1. Click **"📞 Start Call"** to initiate a call
+2. Call will timeout (expected - no one answers)
+3. Use this to test call-related headset buttons in active call state
+
+## 🔧 Technical Details
+
+### WebHID Button Detection
+The application uses the WebHID API to detect button presses directly from USB HID devices. Each button press generates a unique byte signature:
+
+- **Detection Method**: Monitors HID input reports
+- **Byte Analysis**: First 10 bytes logged for pattern recognition
+- **Format**: `[byte0, byte1, byte2, ...]`
+- **Button Press**: Typically `byte[0] === 1`
+
+### Event Log Information
+The event log captures:
+- 🔄 User generation status
+- ⏳ ACS initialization progress
+- 🎯 Headset button presses with byte signatures
+- 🗣️ Transcription events (optional)
+- ✅ Test completion status
+
+### API Endpoints
+
+**Backend Server** (`http://localhost:3001`)
+
+- `POST /api/generate-tokens`
+  - Generates two ACS users with VoIP tokens
+  - Returns: `{ user1: {userId, token}, user2: {userId, token} }`
+
+## 🛠️ Configuration
+
+### Environment Variables
+
+**Server Configuration** (`acs-headset-tester/server/.env`)
+```env
+ACS_CONNECTION_STRING=endpoint=https://[resource-name].communication.azure.com/;accesskey=[key]
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Browser Requirements
+- **Chrome 89+** or **Edge 89+** (WebHID support)
+- **Microphone permissions** enabled
+- **HID device access** permissions
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 📁 Project Structure
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+acs-headset-integration/
+├── acs-headset-tester/
+│   ├── src/
+│   │   ├── App.tsx                    # Main application component
+│   │   ├── TranscriptPanel.tsx        # Live transcription UI
+│   │   ├── WebHIDPanel.tsx            # Headset button detection
+│   │   ├── DeviceSettingsPanel.tsx    # Audio device selection
+│   │   ├── TestRunner.tsx             # Button test controls
+│   │   └── LogPanel.tsx               # Event logging
+│   └── server/
+│       ├── index.ts                   # Express server + token generation
+│       └── package.json               # Server dependencies
+├── src/                               # Root app (entry point)
+├── docs/images/                       # Screenshots and documentation
+└── README.md                          # This file
+```
+
+## 🔐 Security Best Practices
+
+- ⚠️ **Never commit** `.env` files with actual connection strings
+- 🔒 Store Azure keys in **Azure Key Vault** for production
+- 🛡️ Use **environment variables** for sensitive configuration
+- 🔑 Rotate access keys regularly in Azure Portal
+- 🚫 Add `.env` to `.gitignore` (already configured)
+
+## 🐛 Troubleshooting
+
+### Issue: "Failed to fetch" when clicking Start Testing
+**Solution**: Ensure backend server is running on port 3001
+```bash
+cd acs-headset-tester/server
+npm run dev
+```
+
+### Issue: WebHID not detecting buttons
+**Solutions**:
+- Close Microsoft Teams (it intercepts headset buttons)
+- Click "Connect Headset" and select your device
+- Try reconnecting the headset USB/Bluetooth
+
+### Issue: Transcription not working
+**Solutions**:
+- Verify microphone permissions in browser
+- Ensure Poly headset is selected in Device Settings
+- Chrome/Edge only (Web Speech API required)
+
+### Issue: "Call to yourself is not supported"
+**Solution**: Use the automatic token generation (Start Testing button) - it creates two different users
+
+## 📋 Dependencies
+
+### Frontend
+- `@azure/communication-calling`: ^1.40.1
+- `@azure/communication-common`: ^2.4.0
+- `react`: ^19.2.0
+- `vite`: ^7.2.5
+- `typescript`: ^5.9.3
+
+### Backend
+- `@azure/communication-identity`: ^1.3.1
+- `express`: ^4.18.2
+- `tsx`: ^4.x
+- `cors`: ^2.8.5
+
+## 🤝 Contributing
+
+Contributions are welcome! Areas for enhancement:
+- 🔍 Improved button signature detection for different Poly models
+- 🌐 Support for additional headset brands
+- 📊 Analytics and test reporting
+- 🎨 UI/UX improvements
+- 🧪 Automated testing suite
+
+## 📄 License
+
+MIT License - feel free to use this solution in your projects.
+
+## 👤 Author
+
+Built for testing Poly headset integration with Azure Communication Services.
+
+## 🔗 Resources
+
+- [Azure Communication Services Documentation](https://learn.microsoft.com/azure/communication-services/)
+- [WebHID API Specification](https://developer.mozilla.org/en-US/docs/Web/API/WebHID_API)
+- [Poly Developer Resources](https://www.poly.com/us/en/solutions/platform/developer)
+- [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API)
+
+---
+
+**⚡ Ready to test your Poly headsets with Azure Communication Services!**
